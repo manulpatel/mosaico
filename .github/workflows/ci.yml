@@ -35,11 +35,10 @@ permissions:
 
 jobs:
   full-stack-tests:
-    name: "Tests on (Py ${{ matrix.python-version }}, ${{ matrix.variant }})"
+    name: "Tests on (Py 3.11 to 3.15, ${{ matrix.variant }})"
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         variant: [full-stack, full-stack-tls, full-stack-gzip, full-stack-api-key]
     runs-on: ubuntu-latest
     env:
@@ -61,11 +60,36 @@ jobs:
         with:
           version-file: sdk/python/pyproject.toml
           resolution-strategy: lowest
-          python-version: ${{ matrix.python-version }}
           enable-cache: true
           cache-dependency-glob: sdk/python/uv.lock
 
-      - name: Integration Tests
+      - name: Integration Tests (Py 3.11)
+        env:
+          UV_PYTHON: "3.11"
+        run: ./scripts/tests --${{ matrix.variant }}
+
+      - name: Integration Tests (Py 3.12)
+        if: ${{ !cancelled() }}
+        env:
+          UV_PYTHON: "3.12"
+        run: ./scripts/tests --${{ matrix.variant }}
+
+      - name: Integration Tests (Py 3.13)
+        if: ${{ !cancelled() }}
+        env:
+          UV_PYTHON: "3.13"
+        run: ./scripts/tests --${{ matrix.variant }}
+
+      - name: Integration Tests (Py 3.14)
+        if: ${{ !cancelled() }}
+        env:
+          UV_PYTHON: "3.14"
+        run: ./scripts/tests --${{ matrix.variant }}
+
+      - name: Integration Tests (Py 3.15)
+        if: ${{ !cancelled() }}
+        env:
+          UV_PYTHON: "3.15"
         run: ./scripts/tests --${{ matrix.variant }}
 
   rust-e2e-tests:
