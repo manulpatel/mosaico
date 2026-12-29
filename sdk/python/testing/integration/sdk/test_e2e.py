@@ -1208,13 +1208,15 @@ def push_backlog(
     return topic
 
 
-def test_ctrl_c_in_body(client: m.MosaicoClient, name: str) -> None:
-    seq = client.sequence_create(name, {})
-    topics: List[m.TopicWriter] = []
-    with pytest.raises(KeyboardInterrupt):
-        with seq:
-            topics.append(push_backlog(seq))
-            raise KeyboardInterrupt
+def test_ctrl_c_in_body(client: m.MosaicoClient, name: str, connect: Connect) -> None:
+    # Keep frames uncompressed so the socket write buffer does not queue far more batches under gzip.
+    with connect(compression=None) as uncompressed:
+        seq = uncompressed.sequence_create(name, {})
+        topics: List[m.TopicWriter] = []
+        with pytest.raises(KeyboardInterrupt):
+            with seq:
+                topics.append(push_backlog(seq))
+                raise KeyboardInterrupt
     assert seq.status is SessionStatus.Error
     assert topics[0].status is TopicWriterStatus.FinalizedWithError
     handler = client.sequence_handler(name)
